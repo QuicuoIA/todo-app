@@ -1,19 +1,32 @@
-const pool = require("../config/db"); // Conexión a MySQL
+const pool = require("../config/db");
 
 // SELECT: Obtener todo
 const getAllTasks = async () => {
-    // Usamos await porque la DB tarda un poco en responder
     const [rows] = await pool.query("SELECT * FROM tasks");
-    return rows; // Devuelve las filas encontradas
+    return rows;
+};
+
+// REQUERIMIENTO: Leer una sola tarea (FALTABA ESTA)
+const getTaskById = async (id) => {
+    const [rows] = await pool.query("SELECT * FROM tasks WHERE id = ?", [id]);
+    return rows[0];
+};
+
+// CREATE: Insertar nueva tarea (FALTABA ESTA)
+const createTask = async (task) => {
+    const { title, description, due_date } = task;
+    const [result] = await pool.query(
+        "INSERT INTO tasks (title, description, completed, due_date) VALUES (?, ?, 0, ?)", 
+        [title, description, due_date]
+    );
+    return result.insertId;
 };
 
 // UPDATE: Modificar registro
 const updateTask = async (id, title, description, completed, due_date) => {
-    // Usamos '?' (placeholders) para evitar que nos hackeen con SQL Injection
     const sql = "UPDATE tasks SET title=?, description=?, completed=?, due_date=? WHERE id=?";
     const values = [title, description, completed, due_date, id];
-    
-    await pool.query(sql, values); // Ejecuta la sentencia en la base de datos
+    await pool.query(sql, values);
 };
 
 // DELETE: Borrar registro
@@ -21,4 +34,5 @@ const deleteTask = async (id) => {
     await pool.query("DELETE FROM tasks WHERE id=?", [id]);
 };
 
-module.exports = { getAllTasks, updateTask, deleteTask };
+// EXPORTAR TODO (Asegúrate de que estén todas aquí)
+module.exports = { getAllTasks, getTaskById, createTask, updateTask, deleteTask };

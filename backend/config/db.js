@@ -6,4 +6,4 @@ const pool = mysql.createPool({
     database: "tasks_db",
     port: 3306,
 });
-module.exports =  pool ;
+module.exports =  pool;
