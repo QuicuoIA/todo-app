@@ -26,6 +26,18 @@ export default function Home() {
     }
   };
 
+  const handleToggle = async (task: Task) => {
+    try {
+      // Si tiene 1, mandamos 0. Si tiene 0, mandamos 1.
+      const nuevoEstado = task.completed ? 0 : 1; 
+      
+      await updateTask(task.id, task.title, task.description || "", nuevoEstado);
+      await cargar(); // Recargamos para ver el cambio
+    } catch (error) {
+      Alert.alert("Error", "No se pudo actualizar");
+    }
+  };
+
   const guardarNueva = async () => {
     if (!title.trim()) return;
     await addTask(title);
@@ -43,18 +55,23 @@ export default function Home() {
         </TouchableOpacity>
       </View>
 
-      <FlatList
-        data={tasks}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => (
-          <TaskItem
-            task={item}
-            onView={(t) => { setModalTask(t); setModalMode('view'); setModalVisible(true); }}
-            onEdit={(t) => { setModalTask(t); setModalMode('edit'); setModalVisible(true); }}
-            onDelete={async (id) => { await deleteTask(id); cargar(); }}
-          />
-        )}
-      />
+      {loading ? (
+        <ActivityIndicator size="large" color="#52796f" />
+      ) : (
+        <FlatList
+          data={tasks}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={({ item }) => (
+            <TaskItem
+              task={item}
+              onToggle={handleToggle}
+              onView={(t) => { setModalTask(t); setModalMode('view'); setModalVisible(true); }}
+              onEdit={(t) => { setModalTask(t); setModalMode('edit'); setModalVisible(true); }}
+              onDelete={async (id) => { await deleteTask(id); cargar(); }}
+            />
+          )}
+        />
+      )}
 
       <TaskModal
         task={modalTask}
@@ -63,8 +80,7 @@ export default function Home() {
         onClose={() => setModalVisible(false)}
         onSave={async (id, newTitle, description) => {
           try {
-            // Si aquí te sigue saliendo el error, usa: await (updateTask as any)(id, newTitle, description);
-            await updateTask(id, newTitle, description);
+            await updateTask(id, newTitle, description, modalTask?.completed ? 1 : 0);
             setModalVisible(false);
             cargar();
           } catch (e) {

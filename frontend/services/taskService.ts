@@ -4,6 +4,7 @@ export type Task = {
   id: number;
   title: string;
   description?: string;
+  completed: number | boolean; // Cambiamos 'any' por algo más preciso
 };
 
 export const getTasks = async (): Promise<Task[]> => {
@@ -15,16 +16,20 @@ export const addTask = async (title: string, description?: string): Promise<void
   await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, description: description ?? null }),
+    body: JSON.stringify({ title, description: description ?? null, completed: 0 }),
   });
 };
 
-// Hemos dejado solo 3 parámetros: id, title y description
-export const updateTask = async (id: number, title: string, description: string): Promise<void> => {
+// AQUÍ ESTÁ EL CAMBIO: Agregamos 'completed' como 4to parámetro
+export const updateTask = async (id: number, title: string, description: string, completed: number | boolean): Promise<void> => {
   await fetch(`${API_URL}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, description }),
+    body: JSON.stringify({ 
+      title, 
+      description, 
+      completed: completed ? 1 : 0 // Lo convertimos a número para la DB
+    }),
   });
 };
 

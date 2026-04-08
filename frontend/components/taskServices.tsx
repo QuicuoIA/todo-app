@@ -4,6 +4,7 @@ export type Task = {
   id: number;
   title: string;
   description?: string;
+  completed: boolean | number;
 };
 
 export const getTasks = async (): Promise<Task[]> => {
@@ -18,15 +19,16 @@ export const addTask = async (title: string, description?: string): Promise<void
     body: JSON.stringify({
       title,
       description: description ?? null,
+      completed: 0, 
     }),
   });
 };
 
-// FUNCIÓN CORREGIDA: Solo 3 parámetros, todos strings o numbers.
 export const updateTask = async (
   id: number,
   title: string,
-  description: string
+  description: string,
+  completed: boolean | number 
 ): Promise<void> => {
   await fetch(`${API_URL}/${id}`, {
     method: "PUT",
@@ -34,6 +36,7 @@ export const updateTask = async (
     body: JSON.stringify({
       title,
       description: description,
+      completed: completed ? 1 : 0, 
     }),
   });
 };
