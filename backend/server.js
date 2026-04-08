@@ -1,7 +1,9 @@
-const app = require("./app");
+const app = require("./app"); // Importa la configuración de app.js
 
-const PORT = 3000;
+const PORT = 3000; // Define el puerto de comunicación
 
+// Inicia el servidor y se queda escuchando peticiones
 app.listen(PORT, () => {
-    console.log(`Server running on port http://localhost:${PORT}`);
+    // Este mensaje confirma que todo está corriendo bien
+    console.log(`Servidor ejecutándose en: http://localhost:${PORT}`);
 });

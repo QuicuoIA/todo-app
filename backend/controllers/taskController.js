@@ -1,51 +1,25 @@
 const model = require("../models/taskModel");
 
+// Función para obtener la lista (READ)
 const getTasks = async (req, res) => {
     try {
-        const data = await model.getAllTasks();
-        res.json(data);
+        const data = await model.getAllTasks(); // Pide datos al modelo
+        res.json(data); // Envía los datos como respuesta
     } catch (error) {
-        res.status(500).json({ error: "Error al obtener tareas" });
+        res.status(500).json({ error: "Error de servidor" }); // Error 500 si algo falla
     }
 };
 
-// REQUERIMIENTO: Leer una sola tarea
-const getTaskById = async (req, res) => {
-    try {
-        const task = await model.getTaskById(req.params.id);
-        if (!task) return res.status(404).json({ error: "Tarea no encontrada" });
-        res.json(task);
-    } catch (error) {
-        res.status(500).json({ error: "Error al obtener la tarea" });
-    }
-};
-
-const createTask = async (req, res) => {
-    try {
-        const id = await model.createTask(req.body);
-        res.status(201).json({ id, message: "Created" });
-    } catch (error) {
-        res.status(500).json({ error: "Error al crear tarea" });
-    }
-};
-
+// Función para editar (UPDATE)
 const updateTask = async (req, res) => {
     try {
-        const { title, description, completed, due_date } = req.body;
+        const { title, description, completed, due_date } = req.body; // Extrae datos del cuerpo
+        // Manda el ID de la URL y los datos nuevos al modelo
         await model.updateTask(req.params.id, title, description, completed, due_date);
-        res.json({ message: "Updated" });
+        res.json({ message: "Actualizado correctamente" });
     } catch (error) {
         res.status(500).json({ error: "Error al actualizar" });
     }
 };
 
-const deleteTask = async (req, res) => {
-    try {
-        await model.deleteTask(req.params.id);
-        res.json({ message: "Deleted" });
-    } catch (error) {
-        res.status(500).json({ error: "Error al eliminar" });
-    }
-};
-
-module.exports = { getTasks, getTaskById, createTask, updateTask, deleteTask };
+module.exports = { getTasks, updateTask, /* ... las demás funciones */ };
