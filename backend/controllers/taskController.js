@@ -1,27 +1,41 @@
 const model = require("../models/taskModel");
 
 const getTasks = async (req, res) => {
-    const data = await model.getAllTasks();
-    res.json(data);
+    try {
+        const data = await model.getAllTasks();
+        res.json(data);
+    } catch (error) {
+        res.status(500).json({ error: "Error al obtener tareas" });
+    }
+};
+
+// REQUERIMIENTO: Leer una sola tarea
+const getTaskById = async (req, res) => {
+    try {
+        const task = await model.getTaskById(req.params.id);
+        if (!task) return res.status(404).json({ error: "Tarea no encontrada" });
+        res.json(task);
+    } catch (error) {
+        res.status(500).json({ error: "Error al obtener la tarea" });
+    }
 };
 
 const createTask = async (req, res) => {
     try {
-        await model.createTask(req.body);
-        res.status(201).json({ message: "Created" });
+        const id = await model.createTask(req.body);
+        res.status(201).json({ id, message: "Created" });
     } catch (error) {
-        console.error(error); // Esto te dirá el error real en la terminal
-        res.status(500).json({ error: "Error al conectar con la base de datos" });
+        res.status(500).json({ error: "Error al crear tarea" });
     }
 };
 
 const updateTask = async (req, res) => {
     try {
-        await model.updateTask(req.params.id, req.body.title, req.body.completed);
+        const { title, description, completed, due_date } = req.body;
+        await model.updateTask(req.params.id, title, description, completed, due_date);
         res.json({ message: "Updated" });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Error al conectar con la base de datos" });
+        res.status(500).json({ error: "Error al actualizar" });
     }
 };
 
@@ -30,9 +44,8 @@ const deleteTask = async (req, res) => {
         await model.deleteTask(req.params.id);
         res.json({ message: "Deleted" });
     } catch (error) {
-        console.error(error);
-        res.status(500).json({ error: "Error al conectar con la base de datos" });
+        res.status(500).json({ error: "Error al eliminar" });
     }
 };
 
-module.exports = { getTasks, createTask, updateTask, deleteTask };
+module.exports = { getTasks, getTaskById, createTask, updateTask, deleteTask };
