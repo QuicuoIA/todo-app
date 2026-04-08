@@ -3,7 +3,9 @@ import { API_URL } from "../constants/api";
 export type Task = {
     id: number;
     title: string;
+    description?: string;
     completed?: boolean;
+    due_date?: string;
 };
 
 export const getTasks = async () => {
@@ -19,11 +21,11 @@ export const addTask = async (title: string) => {
     });
 };
 
-export const updateTask = async (id: number, title: string, completed: boolean) => {
+export const updateTask = async (id: number, title: string, completed: boolean, due_date?: string) => {
     await fetch(`${API_URL}/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, completed }),
+        body: JSON.stringify({ title, completed, due_date }),
     });
 };
 

@@ -7,7 +7,7 @@ const getAllTasks = async () => {
 
 const createTask = async (task) => {
     const { title } = task;
-    await pool.query("INSERT INTO tasks (title, completed) VALUES (?, false)", [title]);
+    await pool.query("INSERT INTO tasks (title, completed) VALUES (?, 0)", [title]);
 };
 
 const updateTask = async (id, title, completed) => {
